@@ -19,8 +19,7 @@ const STEPS = [
 export default function Onboarding() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
+
   const navigate = useNavigate();
 
   const [data, setData] = useState({
@@ -32,15 +31,7 @@ export default function Onboarding() {
   const [newFH, setNewFH] = useState({ relation: "Father", condition: "" });
   const [newMed, setNewMed] = useState({ name: "", dosage: "", frequency: "daily" });
 
-  const handleMouseMove = (e) => {
-    if (!isHovering) return;
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const tiltX = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -3;
-    const tiltY = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 3;
-    setTilt({ x: tiltX, y: tiltY });
-  };
-  const handleMouseLeave = () => { setIsHovering(false); setTilt({ x: 0, y: 0 }); };
+
 
   const toggleSymptom = (s) => setData(d => ({ ...d, currentSymptoms: d.currentSymptoms.includes(s) ? d.currentSymptoms.filter(x => x !== s) : [...d.currentSymptoms, s] }));
   const toggleCondition = (c) => setData(d => ({ ...d, medicalHistory: d.medicalHistory.includes(c) ? d.medicalHistory.filter(x => x !== c) : [...d.medicalHistory, c] }));
@@ -59,7 +50,7 @@ export default function Onboarding() {
   };
 
   const inputClass = "input-field";
-  const chip = (selected) => `px-5 py-2.5 rounded-full text-sm font-semibold cursor-pointer transition-all duration-200 ${selected ? "symptom-chip selected" : "symptom-chip"}`;
+  const chip = (selected) => `symptom-chip${selected ? " selected" : ""}`;
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden"
@@ -90,11 +81,10 @@ export default function Onboarding() {
         <div className="flex items-center gap-2 mb-6 animate-fade-in stagger-1">
           {STEPS.map((s, i) => (
             <div key={i} className="flex items-center gap-2 flex-1">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm transition-all duration-300 flex-shrink-0 ${
-                i + 1 < step ? "bg-gradient-to-br from-sky-400 to-teal-400 text-white shadow-md" :
-                i + 1 === step ? "bg-gradient-to-br from-sky-400 to-cyan-400 text-white shadow-lg scale-105" :
-                "bg-sky-50 text-gray-300 border border-sky-100"
-              }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm transition-all duration-300 flex-shrink-0 ${i + 1 < step ? "bg-gradient-to-br from-sky-400 to-teal-400 text-white shadow-md" :
+                  i + 1 === step ? "bg-gradient-to-br from-sky-400 to-cyan-400 text-white shadow-lg scale-105" :
+                    "bg-sky-50 text-gray-300 border border-sky-100"
+                }`}>
                 {i + 1 < step ? "✓" : s.icon.slice(0, 2)}
               </div>
               {i < STEPS.length - 1 && (
@@ -111,14 +101,8 @@ export default function Onboarding() {
 
         {/* Main Card with 3D Tilt */}
         <div
-          className="bg-white/90 backdrop-blur-2xl border border-sky-100 rounded-[2rem] p-8 md:p-10 transition-all ease-out duration-200 animate-fade-in-up stagger-2"
-          onMouseMove={handleMouseMove}
-          onMouseEnter={() => setIsHovering(true)}
-          onMouseLeave={handleMouseLeave}
-          style={{
-            boxShadow: "0 16px 60px rgba(56,189,248,0.12), 0 4px 16px rgba(0,0,0,0.05)",
-            transform: isHovering ? `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(1.01)` : "rotateX(0) rotateY(0) scale(1)",
-          }}
+          className="glass-card p-8 md:p-10 animate-fade-in-up stagger-2"
+          style={{ borderRadius: "2rem" }}
         >
           <div key={step} className="animate-fade-in space-y-8">
 
@@ -135,7 +119,7 @@ export default function Onboarding() {
                 <div className="grid grid-cols-2 gap-6">
                   <div>
                     <label className="block text-xs font-bold text-gray-400 mb-2 uppercase tracking-wider">Age</label>
-                    <input type="number" min="0" className={inputClass} placeholder="e.g. 25" value={data.age} onChange={(e) => setData({ ...data, age: e.target.value ? Math.max(0, parseInt(e.target.value, 10)).toString().slice(0,3) : '' })} />
+                    <input type="number" min="0" className={inputClass} placeholder="e.g. 25" value={data.age} onChange={(e) => setData({ ...data, age: e.target.value ? Math.max(0, parseInt(e.target.value, 10)).toString().slice(0, 3) : '' })} />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-gray-400 mb-2 uppercase tracking-wider">Gender</label>
@@ -224,15 +208,17 @@ export default function Onboarding() {
                 </div>
 
                 {/* Smoker toggle */}
-                <div className="flex items-center justify-between p-5 bg-sky-50/60 rounded-2xl border border-sky-100 cursor-pointer hover:border-sky-300 transition-colors"
+                <div className="flex items-center justify-between p-5 rounded-2xl border cursor-pointer transition-colors"
+                  style={{ background: "var(--color-surface-low)", borderColor: data.lifestyle.smoker ? "var(--color-primary)" : "var(--color-outline-variant)" }}
                   onClick={() => setData({ ...data, lifestyle: { ...data.lifestyle, smoker: !data.lifestyle.smoker } })}>
                   <div>
-                    <span className="font-semibold text-gray-700">Do you smoke?</span>
-                    <p className="text-xs text-gray-400 mt-0.5">Smoking significantly impacts health risk</p>
+                    <span className="font-semibold" style={{ color: "var(--color-text-primary)" }}>Do you smoke?</span>
+                    <p className="text-xs mt-0.5" style={{ color: "var(--color-text-muted)" }}>Smoking significantly impacts health risk</p>
                   </div>
-                  <button className={`toggle ${data.lifestyle.smoker ? "on" : ""}`} onClick={e => e.stopPropagation()}>
+                  <div className={`toggle ${data.lifestyle.smoker ? "on" : ""}`}
+                    onClick={(e) => { e.stopPropagation(); setData(d => ({ ...d, lifestyle: { ...d.lifestyle, smoker: !d.lifestyle.smoker } })); }}>
                     <div className="toggle-thumb" />
-                  </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-5">
@@ -256,11 +242,11 @@ export default function Onboarding() {
                 </div>
 
                 {/* Sleep slider */}
-                <div className="p-5 bg-sky-50/60 rounded-2xl border border-sky-100">
+                <div className="p-5 rounded-2xl border" style={{ background: "var(--color-surface-low)", borderColor: "var(--color-outline-variant)" }}>
                   <div className="flex justify-between items-center mb-4">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Sleep Hours</label>
-                    <span className="text-2xl font-extrabold gradient-text">{data.lifestyle.sleepHours}
-                      <span className="text-base font-medium text-gray-400 ml-1">hrs</span>
+                    <label className="label-style">Sleep Hours</label>
+                    <span className="metric-number">{data.lifestyle.sleepHours}
+                      <span className="text-base font-medium ml-1" style={{ color: "var(--color-text-muted)" }}>hrs</span>
                     </span>
                   </div>
                   <input type="range" min="3" max="12" step="0.5" value={data.lifestyle.sleepHours}
@@ -295,45 +281,45 @@ export default function Onboarding() {
                 </div>
 
                 {/* Family History */}
-                <div className="bg-sky-50/50 rounded-2xl p-5 border border-sky-100">
-                  <label className="block text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">Family History</label>
-                  <div className="flex gap-2 mb-3">
-                    <select className="input-field w-32 flex-shrink-0" value={newFH.relation} onChange={(e) => setNewFH({ ...newFH, relation: e.target.value })}>
+                <div className="rounded-2xl p-5 border" style={{ background: "var(--color-surface-low)", borderColor: "var(--color-outline-variant)" }}>
+                  <label className="label-style" style={{ display: "block", marginBottom: "12px" }}>Family History</label>
+                  <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
+                    <select className="input-field" style={{ width: "8rem", flexShrink: 0 }} value={newFH.relation} onChange={(e) => setNewFH({ ...newFH, relation: e.target.value })}>
                       {RELATIONS.map(r => <option key={r} value={r}>{r}</option>)}
                     </select>
-                    <input className="input-field flex-1" placeholder="Condition (e.g., Diabetes)" value={newFH.condition}
+                    <input className="input-field" style={{ flex: 1, width: "auto" }} placeholder="Condition (e.g., Diabetes)" value={newFH.condition}
                       onChange={(e) => setNewFH({ ...newFH, condition: e.target.value })}
-                      onKeyPress={(e) => e.key === "Enter" && addFamilyHistory()} />
-                    <button onClick={addFamilyHistory} className="btn-primary px-4 rounded-xl flex-shrink-0">+</button>
+                      onKeyDown={(e) => e.key === "Enter" && addFamilyHistory()} />
+                    <button onClick={addFamilyHistory} className="btn-primary" style={{ padding: "8px 16px", borderRadius: "12px", flexShrink: 0 }}>+</button>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                     {data.familyHistory.map((fh, i) => (
-                      <span key={i} className="inline-flex items-center gap-2 bg-sky-500 text-white px-3 py-1.5 rounded-full text-sm font-medium shadow-md">
-                        <span className="text-sky-200 text-xs">{fh.relation}</span>
+                      <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "var(--color-primary)", color: "var(--color-on-primary)", padding: "6px 14px", borderRadius: "9999px", fontSize: "13px", fontWeight: 500 }}>
+                        <span style={{ opacity: 0.7, fontSize: "11px" }}>{fh.relation}</span>
                         <span>{fh.condition}</span>
                         <button onClick={() => setData(d => ({ ...d, familyHistory: d.familyHistory.filter((_, j) => j !== i) }))}
-                          className="w-4 h-4 bg-white/20 rounded-full flex items-center justify-center hover:bg-red-400 transition-colors text-xs">✕</button>
+                          style={{ width: "18px", height: "18px", background: "rgba(255,255,255,0.2)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", border: "none", color: "inherit", cursor: "pointer", fontSize: "10px" }}>✕</button>
                       </span>
                     ))}
                   </div>
                 </div>
 
                 {/* Medicines */}
-                <div className="bg-teal-50/50 rounded-2xl p-5 border border-teal-100">
-                  <label className="block text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">Current Medicines</label>
-                  <div className="flex gap-2 mb-3">
-                    <input className="input-field flex-1" placeholder="Medicine name" value={newMed.name} onChange={(e) => setNewMed({ ...newMed, name: e.target.value })} />
-                    <input className="input-field w-28 flex-shrink-0" placeholder="Dosage" value={newMed.dosage}
+                <div className="rounded-2xl p-5 border" style={{ background: "var(--color-surface-low)", borderColor: "var(--color-outline-variant)" }}>
+                  <label className="label-style" style={{ display: "block", marginBottom: "12px" }}>Current Medicines</label>
+                  <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
+                    <input className="input-field" style={{ flex: 1, width: "auto" }} placeholder="Medicine name" value={newMed.name} onChange={(e) => setNewMed({ ...newMed, name: e.target.value })} />
+                    <input className="input-field" style={{ width: "7rem", flexShrink: 0 }} placeholder="Dosage" value={newMed.dosage}
                       onChange={(e) => setNewMed({ ...newMed, dosage: e.target.value })}
-                      onKeyPress={(e) => e.key === "Enter" && addMedicine()} />
-                    <button onClick={addMedicine} className="btn-primary px-4 rounded-xl flex-shrink-0">+</button>
+                      onKeyDown={(e) => e.key === "Enter" && addMedicine()} />
+                    <button onClick={addMedicine} className="btn-primary" style={{ padding: "8px 16px", borderRadius: "12px", flexShrink: 0 }}>+</button>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                     {data.medicines.map((m, i) => (
-                      <span key={i} className="inline-flex items-center gap-2 bg-teal-500 text-white px-3 py-1.5 rounded-full text-sm font-medium shadow-md">
-                        💊 {m.name} {m.dosage && <span className="text-teal-200 text-xs">{m.dosage}</span>}
+                      <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "var(--color-primary)", color: "var(--color-on-primary)", padding: "6px 14px", borderRadius: "9999px", fontSize: "13px", fontWeight: 500 }}>
+                        💊 {m.name} {m.dosage && <span style={{ opacity: 0.7, fontSize: "11px" }}>{m.dosage}</span>}
                         <button onClick={() => setData(d => ({ ...d, medicines: d.medicines.filter((_, j) => j !== i) }))}
-                          className="w-4 h-4 bg-white/20 rounded-full flex items-center justify-center hover:bg-red-400 transition-colors text-xs">✕</button>
+                          style={{ width: "18px", height: "18px", background: "rgba(255,255,255,0.2)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", border: "none", color: "inherit", cursor: "pointer", fontSize: "10px" }}>✕</button>
                       </span>
                     ))}
                   </div>
